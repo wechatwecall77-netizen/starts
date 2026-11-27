@@ -1,0 +1,6 @@
+Flask>=3.0.0
+yt-dlp>=2026.11.0
+pyperclip>=1.9.0
+gunicorn>=23.0.0
+imageio-ffmpeg>=0.5.1
+a2wsgi>=1.10.0

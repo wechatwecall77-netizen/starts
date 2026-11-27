@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLO·DL — YouTube Studio Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Pill Navbar (inspired by reference header) -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-orb">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <span class="brand-name">SOLO<span class="accent-text">DL</span></span>
+        <span class="badge-pill">yt-dlp + ffmpeg</span>
+      </div>
+
+      <!-- Paste Link Bar -->
+      <div class="url-bar-wrap">
+        <div class="url-input-box">
+          <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <input
+            id="urlInput"
+            type="text"
+            placeholder="Paste YouTube video link here..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="clearUrlBtn" class="icon-mini-btn hidden" title="Clear link">✕</button>
+          <button id="pasteBtn" class="paste-pill-btn" title="Paste from clipboard">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Paste
+          </button>
+          <button id="fetchBtn" class="fetch-pill-btn" title="Load video info">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="openOutputFolderBtn" class="nav-icon-btn" title="Open Downloads Folder">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Bento Grid -->
+    <main class="bento-grid">
+      <!-- Card 1: Video Target & Preview (Hero Card) -->
+      <section class="card card-hero">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">TARGET SYSTEM</span>
+            <h1 class="card-title-lg">MEDIA INSPECTOR</h1>
+          </div>
+          <div id="videoStatusBadge" class="status-chip status-idle">Awaiting Link</div>
+        </div>
+
+        <div class="hero-body">
+          <div class="thumb-frame" id="thumbFrame">
+            <img id="videoThumb" src="" alt="Thumbnail" class="hidden" />
+            <div id="thumbPlaceholder" class="thumb-placeholder">
+              <div class="pulse-ring">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </div>
+              <span>Paste a YouTube URL to inspect</span>
+            </div>
+            <span id="durationBadge" class="duration-badge hidden">00:00</span>
+          </div>
+
+          <div class="video-meta">
+            <h2 id="videoTitle" class="video-title">No video loaded yet</h2>
+            <p id="videoChannel" class="video-channel">Paste a link above and click Paste or Enter</p>
+
+            <div class="meta-pills" id="metaPills">
+              <span class="meta-pill">MP4 Editing-Ready</span>
+              <span class="meta-pill">4K / 1080p / MP3</span>
+              <span class="meta-pill">Precision Trim</span>
+            </div>
+
+            <!-- Trim Summary Bar + Button to open Extra Trim Window -->
+            <div class="trim-trigger-row">
+              <div class="trim-status-info">
+                <span class="trim-label">TRIM RANGE</span>
+                <span id="trimSummaryText" class="trim-value mono">Full Video</span>
+              </div>
+              <button id="openTrimModalBtn" class="btn-secondary-glow" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                  <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                  <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                </svg>
+                Trim Window
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Download Progress Ring (XP Ring style) -->
+      <section class="card card-progress">
+        <div class="card-header">
+          <span class="card-title">EXTRACTION STATUS</span>
+          <span id="progressEta" class="mono muted-sm">--:--</span>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="xp-ring" viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#818cf8" />
+                <stop offset="50%" stop-color="#e879f9" />
+                <stop offset="100%" stop-color="#f472b6" />
+              </linearGradient>
+              <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <circle class="ring-bg" cx="80" cy="80" r="64" />
+            <circle id="progressRingCircle" class="ring-fg" cx="80" cy="80" r="64" />
+          </svg>
+          <div class="ring-center">
+            <span class="ring-tag">SYNC</span>
+            <span id="progressPercent" class="ring-pct">0%</span>
+            <span id="progressSpeed" class="ring-speed">Idle</span>
+          </div>
+        </div>
+
+        <p id="progressStage" class="progress-stage">Ready to download</p>
+      </section>
+
+      <!-- Card 3: Format & Quality Configuration -->
+      <section class="card card-controls">
+        <div class="card-header">
+          <span class="card-title">FORMAT &amp; QUALITY</span>
+          <div class="mode-switch" role="tablist">
+            <button id="modeVideoBtn" class="mode-btn active" data-mode="video">Video</button>
+            <button id="modeAudioBtn" class="mode-btn" data-mode="audio">MP3 Audio</button>
+          </div>
+        </div>
+
+        <!-- Video Options -->
+        <div id="videoOptionsGroup" class="controls-stack">
+          <div class="field-group">
+            <label for="videoFormatSelect">Video Format (Container &amp; Codec)</label>
+            <div class="select-wrap">
+              <select id="videoFormatSelect">
+                <option value="mp4_edit" selected>MP4 — Editing Ready (H.264 + AAC · Premiere / Resolve / CapCut)</option>
+                <option value="mp4_fast">MP4 — Fast Remux (Original Codec)</option>
+                <option value="mov">MOV — Pro Editing (H.264 + AAC)</option>
+                <option value="mkv">MKV — Matroska (Lossless Stream)</option>
+                <option value="webm">WEBM — Native WebM (VP9 / AV1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="resolutionSelect">Video Quality (All Resolutions)</label>
+            <div class="select-wrap">
+              <select id="resolutionSelect">
+                <option value="best" selected>Best Available (Max Quality)</option>
+                <option value="2160">4K Ultra HD (2160p)</option>
+                <option value="1440">2K Quad HD (1440p)</option>
+                <option value="1080">Full HD (1080p)</option>
+                <option value="720">HD (720p)</option>
+                <option value="480">SD (480p)</option>
+                <option value="360">Low (360p)</option>
+                <option value="240">240p</option>
+                <option value="144">144p</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MP3 Options -->
+        <div id="audioOptionsGroup" class="controls-stack hidden">
+          <div class="field-group">
+            <label for="mp3QualitySelect">MP3 Audio Quality (All Bitrates)</label>
+            <div class="select-wrap">
+              <select id="mp3QualitySelect">
+                <option value="320" selected>320 kbps — Extreme / Studio Quality</option>
+                <option value="256">256 kbps — High Quality</option>
+                <option value="192">192 kbps — Standard</option>
+                <option value="128">128 kbps — Compact</option>
+                <option value="96">96 kbps — Voice / Small File</option>
+                <option value="V0">V0 — Best Variable Bitrate (VBR)</option>
+              </select>
+            </div>
+          </div>
+          <div class="info-callout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Extracted via FFmpeg <code>libmp3lame</code> with embedded metadata.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="outputDirInput">Save Folder</label>
+          <div class="folder-row">
+            <input id="outputDirInput" type="text" value="{{ default_dir }}" />
+            <button id="browseOpenBtn" class="btn-ghost-sm" title="Open folder in Explorer">Open</button>
+          </div>
+        </div>
+
+        <button id="downloadBtn" class="btn-primary-neon" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download Now</span>
+        </button>
+      </section>
+
+      <!-- Card 4: Output Vault / Recent Downloads (Marketplace style) -->
+      <section class="card card-vault">
+        <div class="card-header">
+          <div>
+            <span class="card-title">DOWNLOAD VAULT</span>
+            <p class="muted-sm">Click "Reveal" to drag &amp; drop straight into Premiere, Resolve, or CapCut</p>
+          </div>
+          <button id="refreshVaultBtn" class="btn-ghost-sm">Refresh</button>
+        </div>
+
+        <div id="vaultList" class="vault-list">
+          <div class="vault-empty">No downloaded files yet.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EXTRA WINDOW: TRIM STUDIO MODAL -->
+  <div id="trimModalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="trimModalTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="eyebrow">PRECISION CUTTER</span>
+          <h2 id="trimModalTitle">TRIM &amp; SECTION DOWNLOAD</h2>
+        </div>
+        <button id="closeTrimModalBtn" class="modal-close-btn" title="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="trim-video-strip">
+          <img id="trimThumb" src="" alt="" />
+          <div class="trim-video-info">
+            <div id="trimVideoTitle" class="trim-video-title">Video Title</div>
+            <div class="trim-video-sub">
+              Full Duration: <span id="trimTotalDuration" class="mono accent-text">00:00</span>
+              &nbsp;·&nbsp;
+              Selected Clip: <span id="trimClipDuration" class="mono neon-green">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smooth Dual-Handle Drag Bar -->
+        <div class="timeline-card">
+          <div class="timeline-header">
+            <span>Drag handles to select the exact section</span>
+            <span id="trimPercentRange" class="mono muted-sm">0% – 100%</span>
+          </div>
+
+          <div class="range-slider-container" id="rangeSlider">
+            <div class="range-track-bg"></div>
+            <div class="range-track-active" id="rangeTrackActive" title="Drag to shift entire selection"></div>
+
+            <div class="range-handle" id="handleStart" tabindex="0" role="slider" aria-label="Start time">
+              <div class="handle-tooltip mono" id="tooltipStart">00:00</div>
+              <div class="handle-grip"></div>
+            </div>
+
+            <div class="range-handle" id="handleEnd" tabindex="0" role="slider" aria-label="End time">
+              <div class="handle-tooltip mono" id="tooltipEnd">00:00</div>
+              <div class="handle-grip"></div>
+            </div>
+          </div>
+
+          <div class="timeline-ticks" id="timelineTicks">
+            <span>00:00</span>
+            <span>25%</span>
+            <span>50%</span>
+            <span>75%</span>
+            <span id="tickEnd">00:00</span>
+          </div>
+        </div>
+
+        <!-- Exact Time Inputs & Quick Nudge -->
+        <div class="trim-inputs-grid">
+          <div class="time-box">
+            <label for="startTimeInput">Start Time</label>
+            <div class="time-input-row">
+              <input id="startTimeInput" type="text" class="mono" value="00:00" />
+              <div class="nudge-group">
+                <button class="nudge-btn" data-target="start" data-delta="-5">-5s</button>
+                <button class="nudge-btn" data-target="start" data-delta="-1">-1s</button>
+                <button class="nudge-btn" data-target="start" data-delta="1">+1s</button>
+                <button class="nudge-btn" data-target="start" data-delta="5">+5s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="time-box">
+            <label for="endTimeInput">End Time</label>
+            <div class="time-input-row">
+              <input id="endTimeInput" type="text" class="mono" value="00:00" />
+              <div class="nudge-group">
+                <button class="nudge-btn" data-target="end" data-delta="-5">-5s</button>
+                <button class="nudge-btn" data-target="end" data-delta="-1">-1s</button>
+                <button class="nudge-btn" data-target="end" data-delta="1">+1s</button>
+                <button class="nudge-btn" data-target="end" data-delta="5">+5s</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetTrimBtn" class="btn-ghost-sm">Reset Full Video</button>
+        <div class="modal-footer-right">
+          <label class="toggle-check">
+            <input type="checkbox" id="enableTrimCheckbox" checked />
+            <span>Enable Trim on Download</span>
+          </label>
+          <button id="applyTrimBtn" class="btn-primary-neon sm">Apply Trim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
